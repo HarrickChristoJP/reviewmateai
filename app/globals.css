@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #060913;
+  --bg-surface: #0c1222;
+  --bg-elevated: #11192e;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: #e2e8f0;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #070b15;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+/* CodeMirror overrides to match ReviewMate dark navy theme */
+.cm-editor {
+  background-color: #080d1a !important;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.cm-editor.cm-focused {
+  outline: none !important;
+}
+
+.cm-gutters {
+  background-color: #080d1a !important;
+  border-right: 1px solid rgba(148, 163, 184, 0.1) !important;
+  color: #475569 !important;
+}
+
+.cm-activeLineGutter {
+  background-color: rgba(139, 92, 246, 0.08) !important;
+  color: #94a3b8 !important;
+}
+
+.cm-activeLine {
+  background-color: rgba(56, 189, 248, 0.04) !important;
+}
