@@ -17,13 +17,13 @@ function getClientIdentifier(req: NextRequest): string {
     return forwarded.split(",")[0].trim();
   }
 
-  return "unknown-client";
+  return req.headers.get("x-real-ip") ?? "unknown-client";
 }
 
 function getErrorDetails(error: unknown): {
   message: string;
   status?: number;
-  code?: string;
+  code: string;
 } {
   const details =
     typeof error === "object" && error !== null
@@ -31,7 +31,11 @@ function getErrorDetails(error: unknown): {
       : {};
 
   const message =
-    error instanceof Error ? error.message : String(error);
+    error instanceof Error
+      ? error.message
+      : typeof details.message === "string"
+        ? details.message
+        : String(error);
 
   const status =
     typeof details.status === "number"
@@ -62,6 +66,7 @@ function logServerError(
 
   console.error(`[ReviewMate] ${stage} failed:`, {
     requestId,
+    name: error instanceof Error ? error.name : "UnknownError",
     message: safeMessage,
     status: details.status,
     code: details.code,
@@ -171,7 +176,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 3. Validate input
+    // 3. Validate request
     const validation = validateReviewRequest(body);
 
     if (!validation.valid || !validation.data) {
@@ -188,10 +193,7 @@ export async function POST(req: NextRequest) {
       ai = getGeminiClient();
     } catch (error) {
       const mapped = mapGeminiError(error);
-
-      if (mapped.status !== 503) {
-        logServerError("Gemini initialization", error, requestId);
-      }
+      logServerError("Gemini initialization", error, requestId);
 
       return NextResponse.json(
         { error: mapped.message },
@@ -206,7 +208,7 @@ export async function POST(req: NextRequest) {
       process.env.GEMINI_MODEL?.trim() ||
       "gemini-3.5-flash-lite";
 
-    // 6. Connect request cancellation to Gemini
+    // 6. Handle request cancellation
     const abortController = new AbortController();
 
     const handleRequestAbort = () => {
@@ -223,7 +225,7 @@ export async function POST(req: NextRequest) {
       abortController.abort();
     }
 
-    // 7. Generate streaming response
+    // 7. Generate Gemini response
     let responseStream;
 
     try {
@@ -261,7 +263,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 8. Stream response to frontend
+    // 8. Stream the response to frontend
     const encoder = new TextEncoder();
     let cancelled = false;
 
